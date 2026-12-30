@@ -1,65 +1,227 @@
-# PaperTrail — Glob eia Engineering Internship Take-home
+# PaperTrail — Order Tracking & Workflow Management
 
-A small order-tracking app for a fictional document service. Built with Next.js App Router, TypeScript, Prisma, SQLite and Vitest.
+A full-stack order tracking and workflow management application designed to help operations teams monitor customer orders, manage processing stages, track deadlines, and maintain a clear history of workflow activities.
 
-## Requirements
-- Node.js 20.9+ (Node 22 recommended)
+**Live Application:** [PaperTrail](https://papertrail-order-tracker-seven.vercel.app)  
+**Source Code:** [GitHub Repository](https://github.com/Abhishekbit775/papertrail-order-tracker)
+
+---
+
+## Overview
+
+PaperTrail provides a centralized workspace for managing orders throughout their processing lifecycle. It gives operations teams visibility into order progress, upcoming deadlines, delayed work, and pending tasks.
+
+The application focuses on making workflow operations easier to understand and manage through a structured dashboard, controlled status transitions, hold and resume functionality, and activity tracking.
+
+## Features
+
+### 1. Operations Dashboard
+- Overview of total open, late, at-risk, and delivered orders.
+- Centralized order listing with customer and service information.
+- Quick visibility into order stages and deadlines.
+
+### 2. Order Management
+- View individual order details.
+- Track customer information, service type, current stage, and due dates.
+- Move orders through their defined processing lifecycle.
+- Restrict status updates to valid next-stage transitions.
+
+### 3. Hold & Resume Workflow
+- Place an order on hold when additional information or action is required.
+- Record the reason for placing an order on hold.
+- Resume the order from its previously saved workflow stage.
+
+### 4. Deadline Monitoring
+- Identify late and at-risk orders.
+- Monitor order deadlines and processing progress.
+- Use deadline information to prioritize pending work.
+
+### 5. Suggested Work Queue
+- Displays prioritized work for operations teams.
+- Uses a heuristic based on late work, approaching deadlines, and earlier workflow stages.
+- Helps teams identify which orders may need attention first.
+
+### 6. Activity History
+- Maintains a history of order workflow events.
+- Records status changes and hold/resume activities.
+- Provides visibility into how an order has progressed.
+
+### 7. Customer Tracking
+- Provides a customer-facing order tracking interface.
+- Allows customers to check their order progress using the available tracking details.
+
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | Next.js, React, TypeScript |
+| Styling | CSS |
+| Backend | Next.js server-side functionality |
+| ORM | Prisma |
+| Database | PostgreSQL (Neon) |
+| Deployment | Vercel |
+| Version Control | Git, GitHub |
+
+---
+
+## Order Workflow
+
+PaperTrail follows a structured order-processing lifecycle:
+
+`RECEIVED → DOCS_CHECKED → SUBMITTED → ISSUED → DELIVERED`
+
+Orders can also be placed on hold when processing cannot continue.
+
+The hold/resume functionality preserves the previous workflow stage, allowing the order to continue from where it was paused.
+
+**Workflow principles:**
+- Only valid next-stage transitions are allowed.
+- Delivered orders are treated as completed.
+- Hold reasons are recorded.
+- Workflow activities are maintained in the order history.
+
+---
+
+## Project Structure
+
+```text
+papertrail/
+│
+├── app/                  # Next.js application routes and pages
+├── components/           # Reusable UI components
+├── lib/                  # Shared utilities and application logic
+├── prisma/
+│   ├── schema.prisma     # Database schema
+│   └── seed.ts           # Initial order dataset
+├── screenshots/          # Application screenshots
+├── tests/                # Automated tests
+│
+├── .env.example          # Environment variable template
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+Make sure you have the following installed:
+
+- Node.js
 - npm
+- PostgreSQL database (or a Neon PostgreSQL project)
 
-## Run locally
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/Abhishekbit775/papertrail-order-tracker.git
+cd papertrail-order-tracker
+```
+
+### 2. Install dependencies
+
 ```bash
 npm install
-cp .env.example .env
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+DATABASE_URL="your-postgresql-connection-string"
+```
+
+Replace the placeholder with your PostgreSQL connection string.
+
+Never commit your actual `.env` file or database credentials.
+
+### 4. Generate the Prisma client
+
+```bash
 npx prisma generate
-npm run db:push
+```
+
+### 5. Set up the database
+
+```bash
+npx prisma db push
+```
+
+### 6. Seed the database
+
+```bash
 npm run db:seed
+```
+
+This loads the sample order dataset used by the application.
+
+**Note:** The current seed script clears existing order and history records before inserting the sample dataset. Use it only when you intend to reset those records.
+
+### 7. Start the development server
+
+```bash
 npm run dev
 ```
-On Windows PowerShell, replace `cp .env.example .env` with `Copy-Item .env.example .env`.
-Open http://localhost:3000.
 
-## Tests
+Open [http://localhost:3000](http://localhost:3000) in your browser.
+
+---
+
+## Testing
+
+Run the automated test suite:
+
 ```bash
 npm test
 ```
 
-## Main features
-- Operations list with stage and deadline filters.
-- Due dates calculated from service targets in working days (Monday–Friday; public holidays are not modelled).
-- Late means due date is before the configured reference date and the order is not delivered. At risk means due today or within the next two working days.
-- Stage changes are validated on the server and can advance exactly one step.
-- Orders can be put on hold from any non-delivered stage with a required reason, then resumed to the previous stage.
-- Activity history records action, old/new stage, actor and timestamp.
-- Customer tracking requires both order reference and matching email; it exposes only customer-safe status information.
-- Part 2 work queue ranks open, non-held orders using lateness, customer-needed-by proximity and stage. This is a heuristic, not an automatic assignment.
+The tests cover key workflow logic, including:
 
-## Decisions and assumptions
-- `TODAY` is `2027-01-11` in `lib/rules.ts`, so results are comparable. Change it in one place for a different evaluation date.
-- Day 1 is the first working day after receipt. The due date is the Nth working day after `receivedOn`.
-- `neededBy` is a customer-requested date, distinct from the service target due date.
-- The source sample contains duplicate customer/order details for PT-1007 and PT-1008; both are preserved as separate references.
-- Mei Tanaka's email is normalized to lowercase and trimmed on seed. Customer lookup normalizes email input similarly.
-- Orders already on hold return to `heldFrom`; hold time is not counted as an extension to the service target in this first version.
-- A missing hold reason in source data (PT-1009) is displayed as “Not provided in sample data”.
-- Public holidays are ignored as instructed. No authentication was requested; the operations actor is a typed name, not a verified identity.
-- The prioritization heuristic is intentionally simple and explainable. It may prioritize incorrectly when dependencies, workload, document complexity or customer urgency are not represented.
+- Working-day calculations and weekend handling.
+- Valid next-stage order transitions.
+- Delivered-order completion behaviour.
 
-## Part 2: prioritization explanation (README-ready, under 200 words)
-The work queue excludes delivered and on-hold orders, then ranks the remaining orders using a transparent score. Late orders receive the strongest boost, followed by orders due today or within the next two working days. A customer-needed-by date that is approaching adds further weight, and orders earlier in the workflow receive a smaller tie-breaking preference because they may need more operational steps. The dashboard displays the top ten references for the operations lead to review; it does not assign work automatically.
+---
 
-This can choose badly when a seemingly urgent order is blocked by a missing customer document, or when one order takes much longer than another. Before building a more advanced scheduler, I would ask how the team measures effort, whether some authorities or services have fixed processing windows, whether customer urgency overrides the standard SLA, and whether work should be balanced across individual staff members.
+## Sample Dataset
 
-## New tool learned
-Prisma was selected as the unfamiliar tool. The schema defines relational orders and history, and Prisma Client provides typed database access. The main learning curve is understanding schema migrations and generated client types; `prisma db push` is used here for a quick take-home setup.
+The application includes 12 sample orders with references ranging from `PT-1001` to `PT-1012`.
 
-## AI use disclosure — edit to reflect your actual process
-AI assistance was used for scaffolding and reviewing implementation ideas. I checked the business rules against the assignment, reviewed the generated code, and would validate edge cases with tests. Replace this section with an accurate description of the tools you actually used, what you verified, and one suggestion you rejected or corrected.
+The dataset contains different customers, service types, processing stages, due dates, and workflow states to demonstrate order tracking and operations management.
 
-## Known gaps / next steps
-- Add authentication and role-based access for operations users.
-- Add pagination, search, and richer audit metadata.
-- Model public holidays if the business later requires them.
-- Add tests for hold/resume, customer privacy and prioritization edge cases.
-- Replace the heuristic with an operations-approved scoring model after interviewing the lead.
-- Add accessibility review and production database/deployment configuration.
+---
 
+## Deployment
+
+The application is deployed using Vercel, with Neon PostgreSQL as the hosted database.
+
+**Live URL:** https://papertrail-order-tracker-seven.vercel.app
+
+---
+
+## Future Improvements
+
+- Role-based access control for different operations users.
+- Notifications for approaching and missed deadlines.
+- Advanced search and reporting.
+- More detailed operational analytics.
+- Improved audit information and user attribution.
+
+---
+
+## Author
+
+**Abhishek Kumar**
+
+GitHub: [@Abhishekbit775](https://github.com/Abhishekbit775)
+
+---
+
+*PaperTrail — Bringing visibility and structure to order workflows.*
