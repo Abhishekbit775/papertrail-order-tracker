@@ -63,11 +63,3 @@ AI assistance was used for scaffolding and reviewing implementation ideas. I che
 - Replace the heuristic with an operations-approved scoring model after interviewing the lead.
 - Add accessibility review and production database/deployment configuration.
 
-## Demo video outline (3–5 minutes)
-1. Show dashboard counts and filters.
-2. Open an order, explain due-date/risk calculation, and advance one valid stage.
-3. Put an order on hold with a reason, then resume it.
-4. Show the history log.
-5. Demonstrate customer tracking with a matching reference/email and a failed mismatch.
-6. Explain the top-ten queue and its limitations.
-7. Briefly show the Prisma schema and a test.
